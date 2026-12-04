@@ -16,7 +16,6 @@
 
 package uk.gov.hmrc.alcoholdutycalculator.models
 
-import enumeratum.{Enum, EnumEntry, PlayEnum}
 import play.api.libs.json._
 
 sealed trait AlcoholRegime
@@ -55,14 +54,22 @@ object AlcoholRegime {
   }
 }
 
-sealed trait AlcoholType extends EnumEntry
-object AlcoholType extends Enum[AlcoholType] with PlayEnum[AlcoholType] {
-  val values = findValues
+enum AlcoholType {
+  case Beer, Cider, SparklingCider, Wine, Spirits, OtherFermentedProduct
+}
 
-  case object Beer extends AlcoholType
-  case object Cider extends AlcoholType
-  case object SparklingCider extends AlcoholType
-  case object Wine extends AlcoholType
-  case object Spirits extends AlcoholType
-  case object OtherFermentedProduct extends AlcoholType
+object AlcoholType {
+  implicit val format: Format[AlcoholType] = new Format[AlcoholType] {
+    def reads(json: JsValue): JsResult[AlcoholType] = json match {
+      case JsString("Beer")                  => JsSuccess(Beer)
+      case JsString("Cider")                 => JsSuccess(Cider)
+      case JsString("SparklingCider")        => JsSuccess(SparklingCider)
+      case JsString("Wine")                  => JsSuccess(Wine)
+      case JsString("Spirits")               => JsSuccess(Spirits)
+      case JsString("OtherFermentedProduct") => JsSuccess(OtherFermentedProduct)
+      case _                                 => JsError("Invalid Alcohol Type")
+    }
+
+    def writes(alcoholType: AlcoholType): JsValue = JsString(alcoholType.toString)
+  }
 }

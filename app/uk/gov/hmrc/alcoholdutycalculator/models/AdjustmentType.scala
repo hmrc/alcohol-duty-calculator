@@ -15,22 +15,24 @@
  */
 
 package uk.gov.hmrc.alcoholdutycalculator.models
-import enumeratum.{Enum, EnumEntry, PlayEnum}
 
-sealed trait AdjustmentType extends EnumEntry
+import play.api.libs.json.*
 
-object AdjustmentType extends Enum[AdjustmentType] with PlayEnum[AdjustmentType] {
+enum AdjustmentType {
+  case Underdeclaration, Overdeclaration, Spoilt, RepackagedDraughtProducts, Drawback
+}
 
-  val values = findValues
+object AdjustmentType {
+  implicit val format: Format[AdjustmentType] = new Format[AdjustmentType] {
+    def reads(json: JsValue): JsResult[AdjustmentType] = json match {
+      case JsString("Underdeclaration")          => JsSuccess(Underdeclaration)
+      case JsString("Overdeclaration")           => JsSuccess(Overdeclaration)
+      case JsString("Spoilt")                    => JsSuccess(Spoilt)
+      case JsString("RepackagedDraughtProducts") => JsSuccess(RepackagedDraughtProducts)
+      case JsString("Drawback")                  => JsSuccess(Drawback)
+      case _                                     => JsError("Invalid Adjustment Type")
+    }
 
-  case object Underdeclaration extends AdjustmentType
-
-  case object Overdeclaration extends AdjustmentType
-
-  case object Spoilt extends AdjustmentType
-
-  case object RepackagedDraughtProducts extends AdjustmentType
-
-  case object Drawback extends AdjustmentType
-
+    def writes(adjustmentType: AdjustmentType): JsValue = JsString(adjustmentType.toString)
+  }
 }
