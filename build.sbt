@@ -2,6 +2,7 @@ import uk.gov.hmrc.DefaultBuildSettings
 
 ThisBuild / majorVersion := 0
 ThisBuild / scalaVersion := "3.3.7"
+ThisBuild / dependencyOverrides ++= AppDependencies.overrides
 
 ThisBuild / scalacOptions += "-Wconf:msg=Flag.*repeatedly:s"
 
